@@ -1,0 +1,161 @@
+part A
+import java.sql.*;
+
+public class FetchEmployee {
+    public static void main(String[] args) {
+        String url = "jdbc:mysql://localhost:3306/testdb"; // Change DB name
+        String user = "root"; // Change to your MySQL username
+        String pass = "password"; // Change to your MySQL password
+
+        try {
+            // 1. Load the MySQL driver
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            // 2. Establish connection
+            Connection con = DriverManager.getConnection(url, user, pass);
+
+            // 3. Create a statement
+            Statement stmt = con.createStatement();
+
+            // 4. Execute query
+            ResultSet rs = stmt.executeQuery("SELECT * FROM Employee");
+
+            // 5. Display data
+            System.out.println("EmpID\tName\t\tSalary");
+            System.out.println("--------------------------------");
+            while (rs.next()) {
+                int id = rs.getInt("EmpID");
+                String name = rs.getString("Name");
+                double salary = rs.getDouble("Salary");
+                System.out.println(id + "\t" + name + "\t" + salary);
+            }
+
+            // 6. Close connections
+            rs.close();
+            stmt.close();
+            con.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+part b
+import java.sql.*;
+import java.util.Scanner;
+
+public class ProductCRUD {
+    public static void main(String[] args) {
+        String url = "jdbc:mysql://localhost:3306/testdb";
+        String user = "root";
+        String pass = "password";
+
+        try (Connection con = DriverManager.getConnection(url, user, pass);
+             Scanner sc = new Scanner(System.in)) {
+
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            con.setAutoCommit(false); // enable transaction control
+
+            while (true) {
+                System.out.println("\n=== PRODUCT MENU ===");
+                System.out.println("1. Add Product");
+                System.out.println("2. View Products");
+                System.out.println("3. Update Product");
+                System.out.println("4. Delete Product");
+                System.out.println("5. Exit");
+                System.out.print("Enter choice: ");
+                int ch = sc.nextInt();
+
+                if (ch == 1) {
+                    System.out.print("Enter Product ID: ");
+                    int id = sc.nextInt();
+                    System.out.print("Enter Product Name: ");
+                    String name = sc.next();
+                    System.out.print("Enter Price: ");
+                    double price = sc.nextDouble();
+                    System.out.print("Enter Quantity: ");
+                    int qty = sc.nextInt();
+
+                    String sql = "INSERT INTO Product VALUES (?, ?, ?, ?)";
+                    PreparedStatement ps = con.prepareStatement(sql);
+                    ps.setInt(1, id);
+                    ps.setString(2, name);
+                    ps.setDouble(3, price);
+                    ps.setInt(4, qty);
+                    ps.executeUpdate();
+                    con.commit();
+                    System.out.println("Product added successfully!");
+                }
+
+                else if (ch == 2) {
+                    Statement st = con.createStatement();
+                    ResultSet rs = st.executeQuery("SELECT * FROM Product");
+                    System.out.println("ID\tName\tPrice\tQuantity");
+                    while (rs.next()) {
+                        System.out.println(rs.getInt(1) + "\t" + rs.getString(2) +
+                                "\t" + rs.getDouble(3) + "\t" + rs.getInt(4));
+                    }
+                }
+
+                else if (ch == 3) {
+                    System.out.print("Enter Product ID to update: ");
+                    int id = sc.nextInt();
+                    System.out.print("Enter new Price: ");
+                    double price = sc.nextDouble();
+                    String sql = "UPDATE Product SET Price=? WHERE ProductID=?";
+                    PreparedStatement ps = con.prepareStatement(sql);
+                    ps.setDouble(1, price);
+                    ps.setInt(2, id);
+                    ps.executeUpdate();
+                    con.commit();
+                    System.out.println("Product updated!");
+                }
+
+                else if (ch == 4) {
+                    System.out.print("Enter Product ID to delete: ");
+                    int id = sc.nextInt();
+                    String sql = "DELETE FROM Product WHERE ProductID=?";
+                    PreparedStatement ps = con.prepareStatement(sql);
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                    con.commit();
+                    System.out.println("Product deleted!");
+                }
+
+                else if (ch == 5) {
+                    System.out.println("Exiting...");
+                    break;
+                }
+
+                else {
+                    System.out.println("Invalid choice!");
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+part c
+package model;
+
+public class Student {
+    private int studentID;
+    private String name;
+    private String department;
+    private double marks;
+
+    public Student(int studentID, String name, String department, double marks) {
+        this.studentID = studentID;
+        this.name = name;
+        this.department = department;
+        this.marks = marks;
+    }
+
+    // Getters
+    public int getStudentID() { return studentID; }
+    public String getName() { return name; }
+    public String getDepartment() { return department; }
+    public double getMarks() { return marks; }
+}
